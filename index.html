@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WA Flight Composer · by Ajmal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════
+   TOKENS — Light cream theme
+══════════════════════════════════════════ */
+:root{
+  --bg:       #f0ebe0;
+  --bg2:      #e8e2d6;
+  --surface:  #faf7f2;
+  --card:     #ffffff;
+  --border:   #ddd4c2;
+  --border2:  #c9bfaf;
+  --text:     #1a1510;
+  --text2:    #3d352c;
+  --muted:    #8a7f72;
+  --green:    #0c7a68;
+  --green-h:  #096055;
+  --green-bg: #e6f4f1;
+  --green-wa: #25d366;
+  --gold:     #9a5e08;
+  --gold-bg:  #fef3e0;
+  --red:      #c0362a;
+  --red-bg:   #fdf0ee;
+  --blue:     #1a5fad;
+  --blue-bg:  #e8f0fb;
+  --shadow-s: 0 1px 3px rgba(0,0,0,.07),0 1px 6px rgba(0,0,0,.04);
+  --shadow-m: 0 3px 12px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.05);
+  --radius:   13px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ══════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════ */
+header{
+  background:var(--card);
+  border-bottom:1.5px solid var(--border);
+  padding:10px 20px;
+  display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:200;
+  box-shadow:var(--shadow-s);
+}
+.logo{display:flex;align-items:center;gap:10px;flex:1;}
+.logo-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--green),#128c7e);
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;box-shadow:0 2px 8px rgba(12,122,104,.25);
+}
+.logo-name{font-size:16px;font-weight:800;color:var(--text);letter-spacing:-.3px;}
+.logo-name em{color:var(--green);font-style:normal;}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.8px;margin-top:1px;}
+
+/* MODE TOGGLE */
+.mode-wrap{display:flex;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:3px;gap:3px;}
+.mode-btn{
+  padding:7px 14px;border:none;border-radius:7px;cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  background:transparent;color:var(--muted);
+  display:flex;align-items:center;gap:6px;transition:all .18s;
+  white-space:nowrap;
+}
+.mode-btn .mico{font-size:15px;}
+.mode-btn.active{background:var(--card);color:var(--text);box-shadow:var(--shadow-s);}
+
+/* ══════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════ */
+.app{
+  display:grid;
+  grid-template-columns:1fr 420px;
+  min-height:calc(100vh - 62px);
+  transition:grid-template-columns .3s;
+}
+body.mobile-view .app{grid-template-columns:1fr;}
+
+/* ══════════════════════════════════════════
+   FORM PANEL
+══════════════════════════════════════════ */
+.form-panel{
+  padding:20px 18px 36px;
+  border-right:1.5px solid var(--border);
+  overflow-y:auto;
+}
+body.mobile-view .form-panel{border-right:none;}
+.form-panel::-webkit-scrollbar{width:4px;}
+.form-panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+/* Section dividers */
+.sec-title{
+  font-size:10px;font-weight:800;letter-spacing:2.5px;
+  color:var(--muted);text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;
+  margin:22px 0 12px;
+}
+.sec-title:first-child{margin-top:0;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* Cards */
+.card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:14px 14px 16px;
+  margin-bottom:10px;box-shadow:var(--shadow-s);
+  transition:border-color .2s;
+}
+.card:focus-within{border-color:var(--green);}
+.card-head{
+  font-size:10px;font-weight:800;letter-spacing:1.5px;
+  color:var(--text2);text-transform:uppercase;
+  margin-bottom:12px;display:flex;align-items:center;gap:7px;
+}
+.card-head-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.card-head-row .card-head{margin-bottom:0;}
+
+/* Grid helpers */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;}
+.f{display:flex;flex-direction:column;gap:4px;}
+lbl,label{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.5px;}
+
+/* Inputs */
+input[type=text],input[type=number],input[type=date],select,textarea{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:9px;padding:9px 11px;
+  font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;
+  color:var(--text);width:100%;
+  transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;appearance:none;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(12,122,104,.1);
+}
+input::placeholder,textarea::placeholder{color:#c5bdb2;}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.45;cursor:pointer;}
+input[type=number]::-webkit-inner-spin-button{opacity:.5;}
+
+/* Arrow sep */
+.arr{display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:10px;color:var(--green);font-size:18px;font-weight:800;}
+
+/* Fare + bold */
+.fare-wrap{display:flex;gap:8px;align-items:flex-end;}
+.fare-wrap .f{flex:1;}
+.bold-btn{
+  height:38px;min-width:42px;flex-shrink:0;
+  border:1.5px solid var(--border);border-radius:9px;
+  background:var(--surface);color:var(--muted);
+  font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:900;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .18s;
+}
+.bold-btn:hover{border-color:var(--gold);color:var(--gold);}
+.bold-btn.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold);box-shadow:0 0 8px rgba(154,94,8,.2);}
+.bold-hint{font-size:10px;color:var(--muted);margin-top:5px;font-family:'JetBrains Mono',monospace;transition:color .2s;}
+.bold-hint.on{color:var(--gold);}
+
+/* ─── CUSTOM CHECKBOX ─── */
+.chk-label{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}
+.chk-label input{display:none;}
+.chk-box{
+  width:20px;height:20px;flex-shrink:0;
+  border:2px solid var(--border2);border-radius:5px;
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;font-size:11px;font-weight:900;color:transparent;
+}
+.chk-label input:checked~.chk-box{
+  background:var(--green);border-color:var(--green);color:#fff;
+}
+.chk-label input:checked~.chk-box::after{content:'✓';}
+.chk-txt{font-size:12px;font-weight:800;color:var(--text2);letter-spacing:.4px;}
+
+/* Dimmed section */
+.addl-body{margin-top:10px;transition:opacity .2s;}
+.addl-body.dim{opacity:.3;pointer-events:none;}
+
+/* ─── DYNAMIC ROWS ─── */
+.dyn-list{display:flex;flex-direction:column;gap:7px;}
+.dyn-row{display:grid;gap:8px;align-items:flex-end;animation:rowIn .18s ease;}
+.tr-grid{grid-template-columns:1fr 1fr auto;}
+.al-grid{grid-template-columns:1fr auto;}
+@keyframes rowIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.rm-btn{
+  height:38px;width:34px;flex-shrink:0;
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:9px;color:var(--muted);
+  font-size:18px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .18s;
+}
+.rm-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-bg);}
+.add-row{
+  width:100%;margin-top:8px;padding:8px;
+  background:transparent;border:1.5px dashed var(--border);
+  border-radius:9px;font-family:'Syne',sans-serif;
+  font-size:12px;font-weight:700;color:var(--muted);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .18s;
+}
+.add-row:hover{border-color:var(--green);color:var(--green);background:var(--green-bg);}
+.count-pill{
+  background:var(--green-bg);color:var(--green);
+  border-radius:20px;font-size:10px;font-weight:700;
+  padding:2px 8px;font-family:'JetBrains Mono',monospace;
+}
+
+
+/* ─── ACTION BUTTONS ─── */
+.act-row{display:flex;gap:8px;margin-top:14px;}
+.save-btn{
+  flex:1;padding:13px;background:var(--green);border:none;
+  border-radius:11px;font-family:'Syne',sans-serif;
+  font-size:14px;font-weight:700;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .18s;box-shadow:0 3px 12px rgba(12,122,104,.25);
+}
+.save-btn:hover{background:var(--green-h);transform:translateY(-1px);}
+.clear-btn{
+  padding:13px 16px;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:11px;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  color:var(--muted);cursor:pointer;transition:all .18s;
+}
+.clear-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* ══════════════════════════════════════════
+   RIGHT PANEL
+══════════════════════════════════════════ */
+.right-panel{
+  display:flex;flex-direction:column;
+  background:var(--surface);
+  border-left:1.5px solid var(--border);
+  position:sticky;top:62px;
+  height:calc(100vh - 62px);
+  overflow:hidden;
+}
+body.mobile-view .right-panel{
+  position:static;height:auto;
+  border-left:none;border-top:1.5px solid var(--border);
+}
+
+/* TABS */
+.tab-bar{
+  display:flex;border-bottom:1.5px solid var(--border);
+  background:var(--card);flex-shrink:0;
+}
+.tab-btn{
+  flex:1;padding:12px 8px;border:none;
+  border-bottom:3px solid transparent;margin-bottom:-1.5px;
+  background:transparent;
+  font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;
+  color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .18s;
+}
+.tab-btn.active{color:var(--green);border-bottom-color:var(--green);}
+.tab-btn:hover:not(.active){color:var(--text2);}
+.s-pill{
+  background:var(--green);color:#fff;
+  border-radius:20px;font-size:10px;font-weight:800;
+  padding:1px 7px;min-width:18px;text-align:center;
+  transition:background .2s;
+}
+.s-pill.z{background:var(--border2);}
+
+.pane{flex:1;overflow-y:auto;display:none;flex-direction:column;gap:14px;padding:16px;}
+.pane.active{display:flex;}
+.pane::-webkit-scrollbar{width:4px;}
+.pane::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+/* MSG labels */
+.msg-lbl{
+  font-size:10px;font-weight:800;letter-spacing:1.5px;
+  color:var(--muted);text-transform:uppercase;
+  display:flex;align-items:center;gap:7px;margin-bottom:7px;
+}
+.msg-lbl .badge{
+  border-radius:5px;padding:2px 7px;font-size:9px;font-weight:700;
+}
+.badge-1{background:var(--green-bg);color:var(--green);}
+.badge-2{background:var(--gold-bg);color:var(--gold);}
+
+/* WA chat mock */
+.wa-wrap{
+  background:#0b141a;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.025) 1px,transparent 0);
+  background-size:18px 18px;
+  border-radius:12px;overflow:hidden;
+  border:1px solid #1e2a30;
+}
+.wa-topbar{
+  background:#1f2c34;padding:9px 12px;
+  display:flex;align-items:center;gap:8px;
+}
+.wa-av{
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,#128c7e,var(--green-wa));
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.wa-name{font-size:12px;font-weight:700;color:#e9edef;flex:1;}
+.wa-status{font-size:10px;color:#8696a0;}
+.wa-body{padding:10px 12px 12px;}
+.bubble{
+  background:#005c4b;border-radius:12px 2px 12px 12px;
+  padding:9px 12px 20px;max-width:96%;margin-left:auto;
+  position:relative;font-family:-apple-system,'Helvetica Neue',sans-serif;
+  font-size:13.5px;line-height:1.55;color:#e9edef;
+  word-break:break-word;box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+.btime{
+  position:absolute;bottom:5px;right:9px;
+  font-size:10px;color:rgba(233,237,239,.55);
+}
+.btick{font-size:11px;color:#53bdeb;}
+.bubble.empty-b{
+  background:rgba(0,92,75,.35);
+  font-size:12px;font-style:italic;
+  color:rgba(233,237,239,.4);
+}
+
+/* raw output */
+.raw-out{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:10px;padding:10px 12px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;line-height:1.7;color:var(--text2);
+  white-space:pre-wrap;word-break:break-word;
+  max-height:88px;overflow-y:auto;
+}
+.raw-out.empty-r{color:var(--muted);}
+.raw-out::-webkit-scrollbar{width:3px;}
+.raw-out::-webkit-scrollbar-thumb{background:var(--border);}
+
+/* copy buttons */
+.copy-btn{
+  width:100%;padding:11px;border:none;border-radius:10px;
+  font-family:'Syne',sans-serif;font-size:13.5px;font-weight:700;color:#fff;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:all .18s;position:relative;overflow:hidden;
+}
+.copy-btn.c1{background:var(--green);box-shadow:0 3px 10px rgba(12,122,104,.2);}
+.copy-btn.c1:hover{background:var(--green-h);transform:translateY(-1px);}
+.copy-btn.c2{background:var(--gold-bg);color:var(--gold);border:1.5px solid var(--gold);}
+.copy-btn.c2:hover{background:#fde8b6;transform:translateY(-1px);}
+.copy-btn .rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.25);transform:scale(0);animation:rip .6s linear;pointer-events:none;}
+@keyframes rip{to{transform:scale(4);opacity:0;}}
+
+/* msg2 section hide/show */
+.msg2-block{display:none;}
+.msg2-block.show{display:flex;flex-direction:column;gap:10px;}
+.pane-div{height:1px;background:var(--border);}
+
+
+/* ══════════════════════════════════════════
+   SAVED TAB
+══════════════════════════════════════════ */
+.no-saved{
+  text-align:center;padding:36px 20px;
+  color:var(--muted);font-size:13px;
+}
+.no-saved .big{font-size:38px;margin-bottom:10px;}
+.saved-card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:13px 14px;
+  box-shadow:var(--shadow-s);animation:rowIn .2s ease;
+  transition:border-color .2s;
+}
+.saved-card:hover{border-color:var(--green);}
+.sc-route{font-size:15px;font-weight:800;color:var(--text);margin-bottom:3px;}
+.sc-meta{
+  font-size:11.5px;color:var(--muted);margin-bottom:4px;
+  font-family:'JetBrains Mono',monospace;
+}
+.sc-date{font-size:10px;color:var(--muted);margin-bottom:9px;font-family:'JetBrains Mono',monospace;opacity:.7;}
+.sc-btns{display:flex;gap:7px;}
+.sc-load{
+  flex:1;padding:8px;background:var(--green-bg);
+  border:1.5px solid var(--green);border-radius:8px;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  color:var(--green);cursor:pointer;transition:all .18s;
+}
+.sc-load:hover{background:var(--green);color:#fff;}
+.sc-del{
+  padding:8px 12px;background:var(--red-bg);
+  border:1.5px solid var(--red);border-radius:8px;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  color:var(--red);cursor:pointer;transition:all .18s;
+}
+.sc-del:hover{background:var(--red);color:#fff;}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(70px);
+  background:var(--text);color:#fff;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  padding:10px 22px;border-radius:100px;
+  box-shadow:0 6px 20px rgba(0,0,0,.2);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  z-index:9999;white-space:nowrap;pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE / MOBILE-VIEW
+══════════════════════════════════════════ */
+@media(max-width:768px){
+  .app{grid-template-columns:1fr!important;}
+  .right-panel{position:static!important;height:auto!important;}
+  .pane{min-height:0;}
+}
+@media(max-width:480px){
+  .g3{grid-template-columns:1fr 1fr;}
+  .arr{display:none;}
+  .tr-grid{grid-template-columns:1fr auto;}
+  .tr-grid .f:nth-child(2){grid-column:1;}
+}
+body.mobile-view .act-row .save-btn,
+body.mobile-view .act-row .clear-btn{padding:15px;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fadeUp .25s ease both;}
+.card:nth-child(1){animation-delay:.03s}
+.card:nth-child(2){animation-delay:.06s}
+.card:nth-child(3){animation-delay:.09s}
+.card:nth-child(4){animation-delay:.12s}
+.card:nth-child(5){animation-delay:.15s}
+.card:nth-child(6){animation-delay:.18s}
+.card:nth-child(7){animation-delay:.21s}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">✈️</div>
+    <div>
+      <div class="logo-name">WA <em>Flight</em> Composer</div>
+      <div class="logo-sub">by Ajmal</div>
+    </div>
+  </div>
+  <div class="mode-wrap">
+    <button class="mode-btn active" id="btnLaptop" onclick="setMode('laptop')">
+      <span class="mico">💻</span> Laptop
+    </button>
+    <button class="mode-btn" id="btnMobile" onclick="setMode('mobile')">
+      <span class="mico">📱</span> Mobile
+    </button>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════
+     MAIN
+════════════════════════════════════════ -->
+<div class="app" id="appGrid">
+
+  <!-- ══ FORM PANEL ══ -->
+  <div class="form-panel" id="formPanel">
+
+    <!-- ─ FLIGHT DETAILS ─ -->
+    <div class="sec-title">✈️ Flight Details</div>
+
+    <!-- Date -->
+    <div class="card">
+      <div class="card-head">📅 Date of Travel</div>
+      <div class="f"><label>Date</label>
+        <input type="date" id="travelDate" oninput="up()"/>
+      </div>
+    </div>
+
+    <!-- Route -->
+    <div class="card">
+      <div class="card-head">🛫 Flight Route</div>
+      <div class="g3">
+        <div class="f"><label>From (IATA)</label>
+          <input type="text" id="fromCode" placeholder="COK" maxlength="4"
+            oninput="this.value=this.value.toUpperCase();up()"/>
+        </div>
+        <div class="arr">→</div>
+        <div class="f"><label>To (IATA)</label>
+          <input type="text" id="toCode" placeholder="BHX" maxlength="4"
+            oninput="this.value=this.value.toUpperCase();up()"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fare -->
+    <div class="card">
+      <div class="card-head">💰 Fare</div>
+      <div class="fare-wrap">
+        <div class="f"><label>Amount (₹)</label>
+          <input type="text" id="fare" placeholder="1,69,617" oninput="up()"/>
+        </div>
+        <button class="bold-btn" id="boldBtn" onclick="toggleBold()" title="Toggle bold in WhatsApp"><b>B</b></button>
+      </div>
+      <div class="bold-hint" id="boldHint">Press <b>B</b> → bold fare in WhatsApp (*text*)</div>
+    </div>
+
+    <!-- Baggage -->
+    <div class="card">
+      <div class="card-head">🧳 Baggage</div>
+      <div class="g2">
+        <div class="f"><label>Check-in (kg)</label>
+          <input type="number" id="checkin" placeholder="46" oninput="up()"/>
+        </div>
+        <div class="f"><label>Cabin (kg)</label>
+          <input type="number" id="cabin" placeholder="7" oninput="up()"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transits -->
+    <div class="card">
+      <div class="card-head-row">
+        <div class="card-head">🔄 Transits / Layovers <span class="count-pill" id="tCount">1</span></div>
+      </div>
+      <div class="dyn-list" id="tList"></div>
+      <button class="add-row" onclick="addTransit()">＋ Add Transit</button>
+    </div>
+
+    <!-- ─ ADDITIONAL INFO ─ -->
+    <div class="sec-title">➕ Additional Info <span style="font-size:9px;letter-spacing:1px;color:var(--green);font-weight:700;">(→ Message 2)</span></div>
+
+    <!-- Airlines -->
+    <div class="card">
+      <div class="card-head-row">
+        <label class="chk-label">
+          <input type="checkbox" id="chkAirlines" onchange="dimToggle('airlines');up()"/>
+          <span class="chk-box"></span>
+          <span class="chk-txt">✈️ Airlines</span>
+        </label>
+        <span class="count-pill" id="aCount">1</span>
+      </div>
+      <div class="addl-body dim" id="airlinesBody">
+        <div class="dyn-list" id="aList"></div>
+        <button class="add-row" onclick="addAirline()">＋ Add Airline</button>
+      </div>
+    </div>
+
+    <!-- Portal -->
+    <div class="card">
+      <div class="card-head-row">
+        <label class="chk-label">
+          <input type="checkbox" id="chkPortal" onchange="dimToggle('portal');up()"/>
+          <span class="chk-box"></span>
+          <span class="chk-txt">🌐 Portal</span>
+        </label>
+      </div>
+      <div class="addl-body dim" id="portalBody">
+        <div class="f"><label>Portal / Platform Name</label>
+          <input type="text" id="portal" placeholder="e.g. MakeMyTrip, Cleartrip, Akbar…" oninput="up()"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Commission -->
+    <div class="card">
+      <div class="card-head-row">
+        <label class="chk-label">
+          <input type="checkbox" id="chkComm" onchange="dimToggle('comm');up()"/>
+          <span class="chk-box"></span>
+          <span class="chk-txt">💼 Commission</span>
+        </label>
+      </div>
+      <div class="addl-body dim" id="commBody">
+        <div class="f"><label>Commission Amount (₹)</label>
+          <input type="text" id="commission" placeholder="2,500" oninput="up()"/>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Actions -->
+    <div class="act-row">
+      <button class="save-btn" onclick="saveEntry()">💾 Save Entry</button>
+      <button class="clear-btn" onclick="clearAll()">🗑 Clear</button>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- ══ RIGHT PANEL ══ -->
+  <div class="right-panel">
+
+    <!-- TABS -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabPrevBtn" onclick="showTab('prev')">👁 Preview</button>
+      <button class="tab-btn" id="tabSaveBtn" onclick="showTab('save')">
+        💾 Saved <span class="s-pill z" id="sPill">0</span>
+      </button>
+    </div>
+
+    <!-- PREVIEW PANE -->
+    <div class="pane active" id="panePreview">
+
+      <!-- MSG 1 -->
+      <div>
+        <div class="msg-lbl">Message 1 <span class="badge badge-1">Flight Info</span></div>
+        <div class="wa-wrap">
+          <div class="wa-topbar">
+            <div class="wa-av">✈</div>
+            <div><div class="wa-name">Travel Agent</div><div class="wa-status">online</div></div>
+          </div>
+          <div class="wa-body">
+            <div class="bubble empty-b" id="bub1">Fill details to preview…<span class="btime" id="bt1"></span></div>
+          </div>
+        </div>
+        <div class="raw-out empty-r" id="raw1" style="margin-top:8px">Your message will appear here…</div>
+        <button class="copy-btn c1" style="margin-top:8px" id="cb1" onclick="copyMsg(1,event)">
+          📋 <span id="cl1">Copy Message 1</span>
+        </button>
+      </div>
+
+      <div class="pane-div"></div>
+
+      <!-- MSG 2 -->
+      <div class="msg2-block" id="msg2block">
+        <div class="msg-lbl">Message 2 <span class="badge badge-2">Additional Info</span></div>
+        <div class="wa-wrap">
+          <div class="wa-topbar">
+            <div class="wa-av">✈</div>
+            <div><div class="wa-name">Travel Agent</div><div class="wa-status">online</div></div>
+          </div>
+          <div class="wa-body">
+            <div class="bubble empty-b" id="bub2">Check boxes to include info…<span class="btime" id="bt2"></span></div>
+          </div>
+        </div>
+        <div class="raw-out empty-r" id="raw2" style="margin-top:8px">—</div>
+        <button class="copy-btn c2" style="margin-top:8px" id="cb2" onclick="copyMsg(2,event)">
+          📋 <span id="cl2">Copy Message 2</span>
+        </button>
+      </div>
+
+
+    </div><!-- /panePreview -->
+
+    <!-- SAVED PANE -->
+    <div class="pane" id="paneSave">
+      <div class="no-saved" id="noSaved">
+        <div class="big">📂</div>
+        No saved entries yet.<br>Fill the form and hit <b>Save Entry</b>.
+      </div>
+      <div id="savedList"></div>
+    </div>
+
+  </div><!-- /right-panel -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let boldOn   = false;
+let tidCtr   = 0;
+let aidCtr   = 0;
+const SK = 'waf_entries_v2';
+
+/* ═══════════════════════════════════════
+   MODE TOGGLE
+═══════════════════════════════════════ */
+function setMode(m) {
+  const mobile = m === 'mobile';
+  document.body.classList.toggle('mobile-view', mobile);
+  document.getElementById('btnLaptop').classList.toggle('active', !mobile);
+  document.getElementById('btnMobile').classList.toggle('active', mobile);
+}
+if (window.innerWidth < 768) setMode('mobile');
+
+/* ═══════════════════════════════════════
+   TABS
+═══════════════════════════════════════ */
+function showTab(t) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('pane' + cap(t)).classList.add('active');
+  document.getElementById('tab' + cap(t) + 'Btn').classList.add('active');
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* ═══════════════════════════════════════
+   DYNAMIC ROWS — TRANSIT
+═══════════════════════════════════════ */
+function addTransit(via, dur) {
+  const id = ++tidCtr;
+  const row = el('div', 'dyn-row tr-grid');
+  row.dataset.id = id;
+  row.innerHTML = `
+    <div class="f"><label>Via City</label>
+      <input type="text" placeholder="New Delhi" value="${xa(via||'')}" oninput="up()" class="tv"/></div>
+    <div class="f"><label>Duration</label>
+      <input type="text" placeholder="9h 5m" value="${xa(dur||'')}" oninput="up()" class="td"/></div>
+    <button class="rm-btn" onclick="rmRow('t',${id})">×</button>`;
+  $('tList').appendChild(row);
+  updCnt('t'); up();
+}
+
+/* ═══════════════════════════════════════
+   DYNAMIC ROWS — AIRLINE
+═══════════════════════════════════════ */
+function addAirline(val) {
+  const id = ++aidCtr;
+  const row = el('div', 'dyn-row al-grid');
+  row.dataset.id = id;
+  row.innerHTML = `
+    <div class="f"><label>Airline Name</label>
+      <input type="text" placeholder="Air India" value="${xa(val||'')}" oninput="up()" class="av"/></div>
+    <button class="rm-btn" onclick="rmRow('a',${id})">×</button>`;
+  $('aList').appendChild(row);
+  updCnt('a'); up();
+}
+
+function rmRow(type, id) {
+  const listId = type === 't' ? 'tList' : 'aList';
+  const rows = document.querySelectorAll(`#${listId} .dyn-row`);
+  const row  = document.querySelector(`#${listId} [data-id="${id}"]`);
+  if (rows.length <= 1) {
+    row.querySelectorAll('input').forEach(i => i.value = '');
+    up(); return;
+  }
+  row.style.cssText += 'opacity:0;transform:translateY(-4px);transition:all .15s';
+  setTimeout(() => { row.remove(); updCnt(type); up(); }, 150);
+}
+
+function updCnt(type) {
+  if (type === 't')
+    $('tCount').textContent = document.querySelectorAll('#tList .dyn-row').length;
+  else
+    $('aCount').textContent = document.querySelectorAll('#aList .dyn-row').length;
+}
+
+/* ═══════════════════════════════════════
+   CHECKBOX / DIM TOGGLE
+═══════════════════════════════════════ */
+function dimToggle(name) {
+  const map = { airlines:'airlinesBody', portal:'portalBody', comm:'commBody' };
+  const chkMap = { airlines:'chkAirlines', portal:'chkPortal', comm:'chkComm' };
+  const on = document.getElementById(chkMap[name]).checked;
+  document.getElementById(map[name]).classList.toggle('dim', !on);
+}
+
+/* ═══════════════════════════════════════
+   BOLD TOGGLE
+═══════════════════════════════════════ */
+function toggleBold() {
+  boldOn = !boldOn;
+  $('boldBtn').classList.toggle('on', boldOn);
+  const h = $('boldHint');
+  h.classList.toggle('on', boldOn);
+  h.innerHTML = boldOn
+    ? '✓ Fare will be <b style="color:var(--gold)">bold</b> in WhatsApp'
+    : 'Press <b>B</b> → bold fare in WhatsApp (*text*)';
+  up();
+}
+
+/* ═══════════════════════════════════════
+   BUILD MESSAGES
+═══════════════════════════════════════ */
+function buildM1() {
+  const date    = fmtDate($('travelDate').value);
+  const from    = $('fromCode').value.trim();
+  const to      = $('toCode').value.trim();
+  const fare    = $('fare').value.trim();
+  const checkin = $('checkin').value.trim();
+  const cabin   = $('cabin').value.trim();
+  const ts      = [...document.querySelectorAll('#tList .dyn-row')].map(r=>({
+    via:r.querySelector('.tv').value.trim(),
+    dur:r.querySelector('.td').value.trim()
+  })).filter(t=>t.via||t.dur);
+
+  const parts=[];
+  if(date) parts.push(date);
+  if(from||to) parts.push(`${from||'?'} → ${to||'?'}`);
+  if(fare) parts.push(`Fare: ${boldOn?`*₹${fare}*`:`₹${fare}`}`);
+  const l1=parts.join(' | ');
+
+  const bags=[];
+  if(checkin) bags.push(checkin+'kg');
+  if(cabin)   bags.push(cabin+'kg');
+  const l2=bags.length?`🧳 ${bags.join(' + ')} baggage`:'';
+
+  const tls=ts.map(t=>`🔄 Via ${t.via}${t.dur?'('+t.dur+')':''}`);
+  return [l1,l2,...tls].filter(Boolean).join('\n');
+}
+
+function buildM2() {
+  const lines=[];
+  if($('chkAirlines').checked){
+    const als=[...$('aList').querySelectorAll('.av')].map(i=>i.value.trim()).filter(Boolean);
+    if(als.length) lines.push(`✈️ ${als.join(' + ')}`);
+  }
+  if($('chkPortal').checked){
+    const p=$('portal').value.trim();
+    if(p) lines.push(`🌐 Portal: ${p}`);
+  }
+  if($('chkComm').checked){
+    const c=$('commission').value.trim();
+    if(c) lines.push(`💼 Commission: ₹${c}`);
+  }
+  return lines.join('\n');
+}
+
+/* ═══════════════════════════════════════
+   UPDATE PREVIEW  (called `up()`)
+═══════════════════════════════════════ */
+function up() {
+  const t = getTime();
+  const timeHTML = (id) => `<span class="btime">${t} <span class="btick">✓✓</span></span>`;
+
+  // MSG 1
+  const m1 = buildM1();
+  const b1 = $('bub1'), r1 = $('raw1');
+  if(!m1.trim()){
+    b1.className='bubble empty-b';
+    b1.innerHTML=`Fill details to preview…${timeHTML()}`;
+    r1.className='raw-out empty-r'; r1.textContent='Your message will appear here…';
+  } else {
+    b1.className='bubble';
+    b1.innerHTML=xh(m1).replace(/\*([^*\n]+)\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')+timeHTML();
+    r1.className='raw-out'; r1.textContent=m1;
+  }
+
+  // MSG 2
+  const m2 = buildM2();
+  const anyChecked = $('chkAirlines').checked||$('chkPortal').checked||$('chkComm').checked;
+  $('msg2block').classList.toggle('show', anyChecked);
+  const b2=$('bub2'), r2=$('raw2');
+  if(!m2.trim()){
+    b2.className='bubble empty-b';
+    b2.innerHTML=`Check boxes to include info…${timeHTML()}`;
+    r2.className='raw-out empty-r'; r2.textContent='—';
+  } else {
+    b2.className='bubble';
+    b2.innerHTML=xh(m2).replace(/\n/g,'<br>')+timeHTML();
+    r2.className='raw-out'; r2.textContent=m2;
+  }
+}
+
+/* ═══════════════════════════════════════
+   COPY
+═══════════════════════════════════════ */
+async function copyMsg(n, e) {
+  const msg = n===1 ? buildM1() : buildM2();
+  if(!msg.trim()){toast('⚠️ Nothing to copy!','#9a5e08');return;}
+  addRipple($('cb'+n), e);
+  try{await navigator.clipboard.writeText(msg);}
+  catch{fbCopy(msg);}
+  const lbl=$('cl'+n), btn=$('cb'+n);
+  btn.classList.add('copied');
+  lbl.textContent='Copied! ✓';
+  toast(`✅ Message ${n} copied!`);
+  setTimeout(()=>{btn.classList.remove('copied');lbl.textContent=`Copy Message ${n}`;},2500);
+}
+
+function addRipple(btn, e) {
+  const rip=document.createElement('span');
+  rip.className='rip';
+  const r=btn.getBoundingClientRect(), s=Math.max(r.width,r.height);
+  rip.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+  btn.appendChild(rip); setTimeout(()=>rip.remove(),700);
+}
+function fbCopy(txt){
+  const ta=Object.assign(document.createElement('textarea'),{value:txt,style:'position:fixed;opacity:0'});
+  document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+}
+
+
+/* ═══════════════════════════════════════
+   SAVE / LOAD / DELETE
+═══════════════════════════════════════ */
+function getSaved(){ try{return JSON.parse(localStorage.getItem(SK)||'[]');}catch{return[];} }
+function putSaved(a){ localStorage.setItem(SK,JSON.stringify(a)); }
+
+function saveEntry(){
+  const entry={
+    id:Date.now(), savedAt:new Date().toLocaleString(),
+    travelDate:$('travelDate').value,
+    from:$('fromCode').value.trim(), to:$('toCode').value.trim(),
+    fare:$('fare').value.trim(), boldOn,
+    checkin:$('checkin').value.trim(), cabin:$('cabin').value.trim(),
+    transits:[...document.querySelectorAll('#tList .dyn-row')].map(r=>({
+      via:r.querySelector('.tv').value.trim(),
+      dur:r.querySelector('.td').value.trim()
+    })),
+    chkAirlines:$('chkAirlines').checked,
+    airlines:[...$('aList').querySelectorAll('.av')].map(i=>i.value.trim()),
+    chkPortal:$('chkPortal').checked, portal:$('portal').value.trim(),
+    chkComm:$('chkComm').checked, commission:$('commission').value.trim()
+  };
+  const arr=getSaved(); arr.unshift(entry); putSaved(arr);
+  renderSaved(); updPill();
+  toast('💾 Entry saved!');
+  showTab('save');
+}
+
+function delEntry(id){
+  const arr=getSaved().filter(e=>e.id!==id); putSaved(arr);
+  renderSaved(); updPill(); toast('🗑 Deleted');
+}
+
+function loadEntry(id){
+  const e=getSaved().find(x=>x.id===id); if(!e) return;
+  $('travelDate').value=e.travelDate||'';
+  $('fromCode').value=e.from||'';
+  $('toCode').value=e.to||'';
+  $('fare').value=e.fare||'';
+  $('checkin').value=e.checkin||'';
+  $('cabin').value=e.cabin||'';
+
+  if(e.boldOn!==boldOn) toggleBold();
+
+  // Transits
+  $('tList').innerHTML=''; tidCtr=0;
+  const ts=e.transits&&e.transits.length?e.transits:[{via:'',dur:''}];
+  ts.forEach(t=>addTransit(t.via,t.dur));
+
+  // Airlines
+  $('aList').innerHTML=''; aidCtr=0;
+  const als=e.airlines&&e.airlines.length?e.airlines:[''];
+  als.forEach(a=>addAirline(a));
+  $('chkAirlines').checked=!!e.chkAirlines; dimToggle('airlines');
+
+  // Portal
+  $('portal').value=e.portal||'';
+  $('chkPortal').checked=!!e.chkPortal; dimToggle('portal');
+
+  // Commission
+  $('commission').value=e.commission||'';
+  $('chkComm').checked=!!e.chkComm; dimToggle('comm');
+
+  up(); showTab('prev');
+  toast('📂 Entry loaded!');
+}
+
+function renderSaved(){
+  const arr=getSaved();
+  $('savedList').innerHTML='';
+  $('noSaved').style.display=arr.length?'none':'block';
+  arr.forEach(e=>{
+    const route=`${fmtDate(e.travelDate)||'—'} | ${e.from||'?'} → ${e.to||'?'}`;
+    const airlines=e.airlines&&e.airlines.filter(Boolean).join(' + ');
+    const d=el('div','saved-card');
+    d.innerHTML=`
+      <div class="sc-route">${xh(route)}</div>
+      <div class="sc-meta">
+        ${e.fare?'₹'+xh(e.fare):'—'}
+        ${airlines?' &nbsp;·&nbsp; ✈️ '+xh(airlines):''}
+        ${e.portal?' &nbsp;·&nbsp; 🌐 '+xh(e.portal):''}
+        ${e.commission?' &nbsp;·&nbsp; 💼 ₹'+xh(e.commission):''}
+      </div>
+      <div class="sc-date">🕐 ${xh(e.savedAt)}</div>
+      <div class="sc-btns">
+        <button class="sc-load" onclick="loadEntry(${e.id})">📂 Load</button>
+        <button class="sc-del" onclick="delEntry(${e.id})">🗑 Delete</button>
+      </div>`;
+    $('savedList').appendChild(d);
+  });
+}
+
+function updPill(){
+  const n=getSaved().length;
+  const p=$('sPill'); p.textContent=n;
+  p.className='s-pill'+(n?'':' z');
+}
+
+/* ═══════════════════════════════════════
+   CLEAR ALL
+═══════════════════════════════════════ */
+function clearAll(){
+  ['travelDate','fromCode','toCode','fare','checkin','cabin','portal','commission']
+    .forEach(id=>$(id).value='');
+  if(boldOn) toggleBold();
+  ['chkAirlines','chkPortal','chkComm'].forEach(id=>$(id).checked=false);
+  ['airlines','portal','comm'].forEach(n=>dimToggle(n));
+  $('tList').innerHTML=''; tidCtr=0; addTransit();
+  $('aList').innerHTML=''; aidCtr=0; addAirline();
+  up();
+}
+
+/* ═══════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════ */
+const $  = id => document.getElementById(id);
+const el = (tag,cls) => Object.assign(document.createElement(tag),{className:cls});
+const xh = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const xa = t => String(t).replace(/"/g,'&quot;');
+
+function fmtDate(s){
+  if(!s) return '';
+  const [,m,d]=s.split('-');
+  return ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][+m-1]+' '+(+d);
+}
+function getTime(){
+  const n=new Date(),h=n.getHours(),m=n.getMinutes();
+  return `${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+}
+function toast(msg,color){
+  const t=$('toast'); t.textContent=msg;
+  t.style.background=color||'var(--text)';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+addTransit();
+addAirline();
+renderSaved();
+updPill();
+up();
+</script>
+</body>
+</html>
